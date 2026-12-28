@@ -91,14 +91,118 @@ func can_open() -> bool:
 
 
 ## Opens the exported interactive Frutiger Aero site (holo_site/index.html)
-## in the system default browser. This is the full HTML page from slab.html
-## with all local assets, scripts and interactivity.
+## in a real browser. OS.shell_open() is not enough on Windows because the
+## .html file association can point to an editor (e.g. Notepad); so we launch
+## the default browser (or a known installed one) explicitly.
 func open_site() -> bool:
 	if not FileAccess.file_exists(SITE_HTML):
 		push_warning("Holo site not found: %s" % SITE_HTML)
 		return false
-	OS.shell_open(ProjectSettings.globalize_path(SITE_HTML))
+	var path := ProjectSettings.globalize_path(SITE_HTML)
+	if OS.get_name() == "Windows":
+		path = path.replace("/", "\\")
+		if _launch_in_browser_windows(path):
+			return true
+		# Last resort: let Windows resolve the file:// URL via the default
+		# HTTP handler instead of the broken .html association.
+		var url := "file:///" + path.replace("\\", "/").uri_encode()
+		OS.shell_open(url)
+		return true
+	OS.shell_open(path)
 	return true
+
+
+func _launch_in_browser_windows(path: String) -> bool:
+	var browsers: Array[String] = []
+	var default_exe := _windows_default_browser_exe()
+	if default_exe != "":
+		browsers.append(default_exe)
+	var env_roots: Array[String] = []
+	for var_name in ["ProgramFiles", "ProgramW6432", "ProgramFiles(x86)", "LOCALAPPDATA"]:
+		var root := OS.get_environment(var_name)
+		if root != "":
+			env_roots.append(root)
+	var rel_paths: Array[String] = [
+		"Google\\Chrome\\Application\\chrome.exe",
+		"Microsoft\\Edge\\Application\\msedge.exe",
+		"Yandex\\YandexBrowser\\Application\\browser.exe",
+		"Browser\\Application\\browser.exe",
+		"Mozilla Firefox\\firefox.exe",
+		"Opera\\opera.exe",
+		"Programs\\Opera\\opera.exe",
+		"BraveSoftware\\Brave-Browser\\Application\\brave.exe",
+		"Vivaldi\\Application\\vivaldi.exe",
+	]
+	for root in env_roots:
+		for rel in rel_paths:
+			var exe := root.path_join(rel)
+			if FileAccess.file_exists(exe) and not browsers.has(exe):
+				browsers.append(exe)
+	for exe in browsers:
+		var pid := OS.create_process(exe, [path])
+		if pid > 0:
+			return true
+	return false
+
+
+func _windows_default_browser_exe() -> String:
+	# Default Windows browser is stored as the http URL association (ProgId),
+	# independent of the .html file association.
+	var prog_id := _reg_query_value(
+		"HKCU\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\http\\UserChoice",
+		"ProgId"
+	)
+	if prog_id == "":
+		return ""
+	var command := _reg_query_default("HKCR\\" + prog_id + "\\shell\\open\\command")
+	if command == "":
+		return ""
+	var exe := _extract_command_exe(command)
+	if exe != "" and FileAccess.file_exists(exe):
+		return exe
+	return ""
+
+
+func _reg_query_value(key: String, value_name: String) -> String:
+	var out: Array = []
+	var code := OS.execute("reg", ["query", key, "/v", value_name], out, true)
+	if code != 0 or out.is_empty():
+		return ""
+	var text := String(out[0])
+	for line in text.split("\n", false):
+		var trimmed := line.strip_edges()
+		if trimmed.begins_with(value_name):
+			var tokens := trimmed.split(" ", false)
+			if tokens.size() >= 3:
+				return String(tokens[tokens.size() - 1]).strip_edges()
+	return ""
+
+
+func _reg_query_default(key: String) -> String:
+	var out: Array = []
+	var code := OS.execute("reg", ["query", key, "/ve"], out, true)
+	if code != 0 or out.is_empty():
+		return ""
+	var text := String(out[0])
+	for line in text.split("\n", false):
+		var trimmed := line.strip_edges()
+		var idx := trimmed.find("REG_SZ")
+		if idx >= 0:
+			return trimmed.substr(idx + 6).strip_edges()
+	return ""
+
+
+func _extract_command_exe(command: String) -> String:
+	var c := command.strip_edges()
+	if c.begins_with("\""):
+		var end := c.find("\"", 1)
+		if end > 1:
+			return c.substr(1, end - 1)
+	var lower := c.to_lower()
+	var exe_pos := lower.find(".exe")
+	if exe_pos >= 0:
+		return c.substr(0, exe_pos + 4)
+	return ""
 
 
 func get_reveal() -> float:
