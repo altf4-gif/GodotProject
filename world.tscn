@@ -1,0 +1,157 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://player.tscn" id="1_k83mh"]
+[ext_resource type="Script" path="res://player.gd" id="2_qktwf"]
+[ext_resource type="PackedScene" path="res://ATM.glb" id="3_bh8nc"]
+[ext_resource type="PackedScene" path="res://CRT_Computer_Monitor.glb" id="4_jjr1n"]
+[ext_resource type="PackedScene" path="res://Canon_AT-1_Retro_Camera.glb" id="5_gggvi"]
+[ext_resource type="PackedScene" path="res://Dell_Studio_XPS_9000.glb" id="6_w44yn"]
+[ext_resource type="PackedScene" path="res://Future_Bench.glb" id="7_6ah6f"]
+[ext_resource type="PackedScene" path="res://Futuristic_Chairs_Pack02.glb" id="8_g1i3r"]
+[ext_resource type="PackedScene" path="res://Futuristic_Jet.glb" id="9_my276"]
+[ext_resource type="PackedScene" path="res://Futuristic_Round_Sofa_Set.glb" id="10_yx0jh"]
+[ext_resource type="PackedScene" path="res://Futuristic_Speedboat.glb" id="11_1ew0l"]
+[ext_resource type="PackedScene" path="res://HP_Pavilion_dv9000.glb" id="12_ryup7"]
+[ext_resource type="PackedScene" path="res://Mecha_Bee.glb" id="13_ytpkv"]
+[ext_resource type="PackedScene" path="res://Modern_Table.glb" id="14_jas3d"]
+[ext_resource type="PackedScene" path="res://Retro-futuristic_Hovercar.glb" id="15_7htu6"]
+[ext_resource type="PackedScene" path="res://Round_Futuristic_Armchair.glb" id="16_7qk3m"]
+[ext_resource type="PackedScene" path="res://Tranquility_Pod_Bed.glb" id="17_xpnt2"]
+[ext_resource type="PackedScene" path="res://Vickers_Dale.glb" id="18_ruyqm"]
+[ext_resource type="PackedScene" path="res://XBOX_360_Original.glb" id="19_fnoqa"]
+[ext_resource type="PackedScene" path="res://closet.glb" id="20_nx736"]
+[ext_resource type="PackedScene" path="res://desk-1.glb" id="21_55kwu"]
+[ext_resource type="PackedScene" path="res://desk-2.glb" id="22_f3o6s"]
+[ext_resource type="PackedScene" path="res://dresser.glb" id="23_w4lh7"]
+[ext_resource type="PackedScene" path="res://futuristic_Flying_Car_2.glb" id="24_k3lar"]
+[ext_resource type="PackedScene" path="res://shelf-cabinet-1.glb" id="25_olr1q"]
+[ext_resource type="PackedScene" path="res://shelf-cabinet-2.glb" id="26_q42o5"]
+[ext_resource type="PackedScene" path="res://surveillance_camera.glb" id="27_b7btk"]
+[ext_resource type="PackedScene" path="res://wall-cabinet.glb" id="28_kkgr2"]
+[ext_resource type="PackedScene" path="res://wall-shelf.glb" id="29_iett8"]
+
+[sub_resource type="Environment" id="Environment_r5m4j"]
+background_mode = 1
+background_color = Color(0.52, 0.68, 0.85, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.8, 0.85, 0.95, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e77ka"]
+albedo_color = Color(0.3, 0.38, 0.3, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_c0wax"]
+material = SubResource("StandardMaterial3D_e77ka")
+size = Vector3(70, 1, 70)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sedwk"]
+size = Vector3(70, 1, 70)
+
+[node name="World" type="Node3D" unique_id=525149568]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1049401200]
+environment = SubResource("Environment_r5m4j")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1312333876]
+transform = Transform3D(0.8660254, -0.38302222, 0.32139382, 0, 0.64278764, 0.76604444, -0.5, -0.66341394, 0.5566704, 0, 0, 0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Ground" type="StaticBody3D" parent="." unique_id=1486910182]
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground" unique_id=508364448]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("BoxMesh_c0wax")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground" unique_id=989828734]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_sedwk")
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=937810279 instance=ExtResource("1_k83mh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 16)
+script = ExtResource("2_qktwf")
+
+[node name="Models" type="Node3D" parent="." unique_id=1911930839]
+
+[node name="ATM" type="Node3D" parent="Models" unique_id=597993859 instance=ExtResource("3_bh8nc")]
+transform = Transform3D(0.0026882668, 0, 0, 0, 0.0026882668, 0, 0, 0, 0.0026882668, -18, 2.2173552e-08, -9.18441)
+
+[node name="CRT_Computer_Monitor" type="Node3D" parent="Models" unique_id=1681567792 instance=ExtResource("4_jjr1n")]
+transform = Transform3D(9.238314, 0, 0, 0, 9.238314, 0, 0, 0, 9.238314, -12.000002, 2.3458557, -9.043706)
+
+[node name="Canon_AT-1_Retro_Camera" type="Node3D" parent="Models" unique_id=2078233968 instance=ExtResource("5_gggvi")]
+transform = Transform3D(29.185097, 0, 0, 0, 29.185097, 0, 0, 0, 29.185097, -5.885992, 0.0062152916, -9.758447)
+
+[node name="Dell_Studio_XPS_9000" type="Node3D" parent="Models" unique_id=1432161594 instance=ExtResource("6_w44yn")]
+transform = Transform3D(7.431876, 0, 0, 0, 7.431876, 0, 0, 0, 7.431876, 0, 0.36449346, -9)
+
+[node name="Future_Bench" type="Node3D" parent="Models" unique_id=120910497 instance=ExtResource("7_6ah6f")]
+transform = Transform3D(2.9322684, 0, 0, 0, 2.9322684, 0, 0, 0, 2.9322684, 6.0393286, -0.74674433, -10.330222)
+
+[node name="Futuristic_Chairs_Pack02" type="Node3D" parent="Models" unique_id=554611026 instance=ExtResource("8_g1i3r")]
+transform = Transform3D(0.60413253, 0, 0, 0, 0.60413253, 0, 0, 0, 0.60413253, 11.994554, -0.004361222, -8.369835)
+
+[node name="Futuristic_Jet" type="Node3D" parent="Models" unique_id=177406816 instance=ExtResource("9_my276")]
+transform = Transform3D(0.04988914, 0, 0, 0, 0.04988914, 0, 0, 0, 0.04988914, 18.223063, -0.0007570677, -8.904993)
+
+[node name="Futuristic_Round_Sofa_Set" type="Node3D" parent="Models" unique_id=854037973 instance=ExtResource("10_yx0jh")]
+transform = Transform3D(1.0029633, 0, 0, 0, 1.0029633, 0, 0, 0, 1.0029633, -18.284176, 0.0021912442, -3.627331)
+
+[node name="Futuristic_Speedboat" type="Node3D" parent="Models" unique_id=1979982098 instance=ExtResource("11_1ew0l")]
+transform = Transform3D(0.28148565, 0, 0, 0, 0.28148565, 0, 0, 0, 0.28148565, -11.354172, 0.6636698, -3.000007)
+
+[node name="HP_Pavilion_dv9000" type="Node3D" parent="Models" unique_id=1656699256 instance=ExtResource("12_ryup7")]
+transform = Transform3D(8.534658, 0, 0, 0, 8.534658, 0, 0, 0, 8.534658, -6.326321, -6.4376755, -2.440719)
+
+[node name="Mecha_Bee" type="Node3D" parent="Models" unique_id=860407787 instance=ExtResource("13_ytpkv")]
+transform = Transform3D(0.008697192, 0, 0, 0, 0.008697192, 0, 0, 0, 0.008697192, 0.0014065123, -0.025280295, -9.176915)
+
+[node name="Modern_Table" type="Node3D" parent="Models" unique_id=2069876786 instance=ExtResource("14_jas3d")]
+transform = Transform3D(0.030921306, 0, 0, 0, 0.030921306, 0, 0, 0, 0.030921306, 5.999999, 0.0015354365, -2.9999986)
+
+[node name="Retro-futuristic_Hovercar" type="Node3D" parent="Models" unique_id=1498594287 instance=ExtResource("15_7htu6")]
+transform = Transform3D(0.35061258, 0, 0, 0, 0.35061258, 0, 0, 0, 0.35061258, 12.000003, 0.35061258, -1.6794294)
+
+[node name="Round_Futuristic_Armchair" type="Node3D" parent="Models" unique_id=202426364 instance=ExtResource("16_7qk3m")]
+transform = Transform3D(3.2947657, 0, 0, 0, 3.2947657, 0, 0, 0, 3.2947657, 17.913889, -0.00016712239, -3.0000005)
+
+[node name="Tranquility_Pod_Bed" type="Node3D" parent="Models" unique_id=709008148 instance=ExtResource("17_xpnt2")]
+transform = Transform3D(1.7022338, 0, 0, 0, 1.7022338, 0, 0, 0, 1.7022338, -18.091536, -0.0016527143, 3.1058629)
+
+[node name="Vickers_Dale" type="Node3D" parent="Models" unique_id=1517814132 instance=ExtResource("18_ruyqm")]
+transform = Transform3D(2.0999994, 0, 0, 0, 2.0999994, 0, 0, 0, 2.0999994, -12.000001, 0.684121, 2.9999995)
+
+[node name="XBOX_360_Original" type="Node3D" parent="Models" unique_id=1569089334 instance=ExtResource("19_fnoqa")]
+transform = Transform3D(13.335625, 0, 0, 0, 13.335625, 0, 0, 0, 13.335625, -6, 0.533425, 3.0118735)
+
+[node name="closet" type="Node3D" parent="Models" unique_id=1484870374 instance=ExtResource("20_nx736")]
+transform = Transform3D(1.8181823, 0, 0, 0, 1.8181823, 0, 0, 0, 1.8181823, 8.770004, -0.003381776, 2.990416)
+
+[node name="desk-1" type="Node3D" parent="Models" unique_id=1051411212 instance=ExtResource("21_55kwu")]
+transform = Transform3D(3.230766, 0, 0, 0, 3.230766, 0, 0, 0, 3.230766, 8.181708, 9.813549e-07, 3.0000036)
+
+[node name="desk-2" type="Node3D" parent="Models" unique_id=1433679491 instance=ExtResource("22_f3o6s")]
+transform = Transform3D(3.230766, 0, 0, 0, 3.230766, 0, 0, 0, 3.230766, 9.7237425, 9.813549e-07, 3.0000036)
+
+[node name="dresser" type="Node3D" parent="Models" unique_id=1276910908 instance=ExtResource("23_w4lh7")]
+transform = Transform3D(1.9124753, 0, 0, 0, 1.9124753, 0, 0, 0, 1.9124753, 22.985588, -0.00017821154, 2.9937837)
+
+[node name="futuristic_Flying_Car_2" type="Node3D" parent="Models" unique_id=1236752270 instance=ExtResource("24_k3lar")]
+transform = Transform3D(0.04539614, 0, 0, 0, 0.04539614, 0, 0, 0, 0.04539614, -18, 0.018680513, 9.013966)
+
+[node name="shelf-cabinet-1" type="Node3D" parent="Models" unique_id=1384674009 instance=ExtResource("25_olr1q")]
+transform = Transform3D(1.8228179, 0, 0, 0, 1.8228179, 0, 0, 0, 1.8228179, -15.923085, -0.005528038, 9.00237)
+
+[node name="shelf-cabinet-2" type="Node3D" parent="Models" unique_id=1463777450 instance=ExtResource("26_q42o5")]
+transform = Transform3D(1.8228195, 0, 0, 0, 1.8228195, 0, 0, 0, 1.8228195, -12.75422, -0.005527946, 9.002371)
+
+[node name="surveillance_camera" type="Node3D" parent="Models" unique_id=1848320786 instance=ExtResource("27_b7btk")]
+transform = Transform3D(0.3846883, 0, 0, 0, 0.3846883, 0, 0, 0, 0.3846883, 0.00278035, 1.1357344, 9.371822)
+
+[node name="wall-cabinet" type="Node3D" parent="Models" unique_id=1482619121 instance=ExtResource("28_kkgr2")]
+transform = Transform3D(3.8780499, 0, 0, 0, 3.8780499, 0, 0, 0, 3.8780499, 9.190886, -3.4736586, 9.612692)
+
+[node name="wall-shelf" type="Node3D" parent="Models" unique_id=2084673480 instance=ExtResource("29_iett8")]
+transform = Transform3D(3.7924418, 0, 0, 0, 3.7924418, 0, 0, 0, 3.7924418, 9.356425, -4.115445, 9.59917)
