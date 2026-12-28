@@ -1,50 +1,23 @@
-[gd_scene format=3]
+[gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://player.gd" id="1_4flbx"]
+[ext_resource type="Script" path="res://player.gd" id="1_player"]
+[ext_resource type="Script" path="res://gel_character.gd" id="2_gel"]
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_onrkg"]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
 height = 1.8
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i3pqv"]
-albedo_color = Color(0.12, 0.38, 0.7, 1)
-roughness = 0.8
+[node name="Player" type="CharacterBody3D"]
+script = ExtResource("1_player")
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_hqtel"]
-radius = 0.4
-height = 1.8
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sweqy"]
-albedo_color = Color(1, 0.8, 0.15, 1)
-roughness = 0.3
-emission_enabled = true
-emission = Color(1, 0.7, 0.1, 1)
-emission_energy_multiplier = 1.5
-
-[sub_resource type="BoxMesh" id="BoxMesh_2hs0m"]
-size = Vector3(0.45, 0.12, 0.1)
-
-[node name="Player" type="CharacterBody3D" unique_id=937810279]
-script = ExtResource("1_4flbx")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=620462810]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-shape = SubResource("CapsuleShape3D_onrkg")
+shape = SubResource("CapsuleShape3D_body")
 
-[node name="Body" type="MeshInstance3D" parent="." unique_id=1128768974]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-material_override = SubResource("StandardMaterial3D_i3pqv")
-mesh = SubResource("CapsuleMesh_hqtel")
+[node name="GelCharacter" type="Node3D" parent="."]
+script = ExtResource("2_gel")
 
-[node name="Visor" type="MeshInstance3D" parent="." unique_id=541709303]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -0.36)
-material_override = SubResource("StandardMaterial3D_sweqy")
-mesh = SubResource("BoxMesh_2hs0m")
-
-[node name="CameraPivot" type="Node3D" parent="." unique_id=6263971]
-transform = Transform3D(1, 0, 0, 0, 0.9800666, 0.19866933, 0, -0.19866933, 0.9800666, 0, 1.8, 0)
-
-[node name="Camera3D" type="Camera3D" parent="CameraPivot" unique_id=373631970]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 4.5)
+[node name="Camera3D" type="Camera3D" parent="."]
 current = true
-fov = 60.0
+fov = 75.0
+near = 0.05

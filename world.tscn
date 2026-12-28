@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://player.tscn" id="1_k83mh"]
 [ext_resource type="Script" path="res://world.gd" id="1_qktwf"]
+[ext_resource type="PackedScene" path="res://slab_stage.tscn" id="30_aero1"]
 [ext_resource type="Script" path="res://player.gd" id="2_qktwf"]
 [ext_resource type="PackedScene" path="res://ATM.glb" id="3_bh8nc"]
 [ext_resource type="PackedScene" path="res://CRT_Computer_Monitor.glb" id="4_jjr1n"]
@@ -116,6 +117,9 @@ shape = SubResource("BoxShape3D_sedwk")
 [node name="Player" type="CharacterBody3D" parent="." unique_id=937810279 instance=ExtResource("1_k83mh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 25)
 script = ExtResource("2_qktwf")
+
+[node name="AeroSlabStage" parent="." instance=ExtResource("30_aero1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 20.5)
 
 [node name="Models" type="Node3D" parent="." unique_id=1911930839]
 

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://slab_stage.gd" id="1_stage"]
+
+[node name="AeroSlabStage" type="Node3D" groups=["aero_hologram"]]
+script = ExtResource("1_stage")
