@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://player.tscn" id="1_k83mh"]
+[ext_resource type="Script" path="res://world.gd" id="1_qktwf"]
 [ext_resource type="Script" path="res://player.gd" id="2_qktwf"]
 [ext_resource type="PackedScene" path="res://ATM.glb" id="3_bh8nc"]
 [ext_resource type="PackedScene" path="res://CRT_Computer_Monitor.glb" id="4_jjr1n"]
@@ -30,17 +31,56 @@
 [ext_resource type="PackedScene" path="res://wall-cabinet.glb" id="28_kkgr2"]
 [ext_resource type="PackedScene" path="res://wall-shelf.glb" id="29_iett8"]
 
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_k83mh"]
+sky_top_color = Color(0.22, 0.38, 0.62, 1)
+sky_horizon_color = Color(0.62, 0.7, 0.8, 1)
+ground_bottom_color = Color(0.15, 0.17, 0.18, 1)
+ground_horizon_color = Color(0.5, 0.55, 0.58, 1)
+sun_angle_max = 25.0
+sun_curve = 0.12
+
+[sub_resource type="Sky" id="Sky_qktwf"]
+sky_material = SubResource("ProceduralSkyMaterial_k83mh")
+
 [sub_resource type="Environment" id="Environment_r5m4j"]
-background_mode = 1
-background_color = Color(0.52, 0.68, 0.85, 1)
-ambient_light_source = 2
+background_mode = 2
+background_color = Color(0.2, 0.28, 0.4, 1)
+sky = SubResource("Sky_qktwf")
+ambient_light_source = 3
 ambient_light_color = Color(0.8, 0.85, 0.95, 1)
-ambient_light_energy = 0.6
-tonemap_mode = 2
+ambient_light_energy = 0.9
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_exposure = 0.95
+ssr_enabled = true
+ssr_depth_tolerance = 0.2
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 2.2
+glow_enabled = true
+glow_intensity = 0.25
+glow_bloom = 0.05
+adjustment_enabled = true
+adjustment_contrast = 1.04
+adjustment_saturation = 1.08
+
+[sub_resource type="Gradient" id="Gradient_bh8nc"]
+colors = PackedColorArray(0.17, 0.19, 0.17, 1, 0.33, 0.36, 0.31, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_jjr1n"]
+seed = 7
+frequency = 0.012
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_gggvi"]
+noise = SubResource("FastNoiseLite_jjr1n")
+color_ramp = SubResource("Gradient_bh8nc")
+seamless = true
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e77ka"]
-albedo_color = Color(0.3, 0.38, 0.3, 1)
-roughness = 0.95
+albedo_texture = SubResource("NoiseTexture2D_gggvi")
+roughness = 0.92
+uv1_scale = Vector3(18, 18, 18)
 
 [sub_resource type="BoxMesh" id="BoxMesh_c0wax"]
 material = SubResource("StandardMaterial3D_e77ka")
@@ -50,14 +90,18 @@ size = Vector3(70, 1, 70)
 size = Vector3(70, 1, 70)
 
 [node name="World" type="Node3D" unique_id=525149568]
+script = ExtResource("1_qktwf")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1049401200]
 environment = SubResource("Environment_r5m4j")
 
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=1312333876]
-transform = Transform3D(0.8660254, -0.38302222, 0.32139382, 0, 0.64278764, 0.76604444, -0.5, -0.66341394, 0.5566704, 0, 0, 0)
-light_energy = 1.2
+transform = Transform3D(0.81915206, -0.38379756, 0.42625037, 0, 0.7431448, 0.6691306, -0.57357645, -0.5481197, 0.6087486, 0, 0, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 0.85
+light_angular_distance = 1.5
 shadow_enabled = true
+directional_shadow_max_distance = 90.0
 
 [node name="Ground" type="StaticBody3D" parent="." unique_id=1486910182]
 
