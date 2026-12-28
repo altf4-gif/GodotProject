@@ -118,8 +118,10 @@ func _ready() -> void:
 	_build_model_collisions()
 
 
-## Gives every GLB mesh in Models a static trimesh collider so the player can
-## walk into / onto the furniture and props instead of passing through them.
+## Gives every GLB mesh in Models a lightweight box collider so the player can
+## walk into the props instead of passing through them. Full trimesh colliders
+## were far too heavy (the models have ~7.2M triangles total), so each mesh is
+## approximated by its local AABB box — cheap for physics and still solid.
 func _build_model_collisions() -> void:
 	var models := get_node_or_null("Models")
 	if models == null:
@@ -132,14 +134,17 @@ func _add_mesh_collision(node: Node) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
-			var shape := mi.mesh.create_trimesh_shape()
-			if shape != null:
-				shape.set("backface_collision", true)
+			var aabb := mi.mesh.get_aabb()
+			var sz := aabb.size
+			if sz.x > 0.01 and sz.y > 0.01 and sz.z > 0.01:
+				var shape := BoxShape3D.new()
+				shape.size = sz
 				var body := StaticBody3D.new()
 				body.name = "CollisionBody"
 				var col := CollisionShape3D.new()
 				col.name = "CollisionShape3D"
 				col.shape = shape
+				col.position = aabb.get_center()
 				body.add_child(col)
 				mi.add_child(body)
 	for child in node.get_children():
