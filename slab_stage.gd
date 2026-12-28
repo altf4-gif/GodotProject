@@ -90,13 +90,14 @@ func can_open() -> bool:
 	return FileAccess.file_exists(SITE_HTML)
 
 
-## Returns true when the in-game site can be opened from this hologram.
-## The site itself is rendered natively inside Godot by in_game_site.gd, so
-## no external browser is launched (index.html stays as the original web copy).
+## Opens the exported interactive Frutiger Aero site (holo_site/index.html)
+## in the system default browser. This is the full HTML page from slab.html
+## with all local assets, scripts and interactivity.
 func open_site() -> bool:
 	if not FileAccess.file_exists(SITE_HTML):
 		push_warning("Holo site not found: %s" % SITE_HTML)
 		return false
+	OS.shell_open(ProjectSettings.globalize_path(SITE_HTML))
 	return true
 
 
