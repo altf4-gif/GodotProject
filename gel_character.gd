@@ -191,39 +191,43 @@ func update_state(delta: float, state: Dictionary) -> void:
 	var left_z := 0.22 + (pump_l * arm_amp_z + 0.20 * run_amt) * move_fade
 	var right_z := 0.22 + (pump_r * arm_amp_z + 0.20 * run_amt) * move_fade
 
-	if air > 0.001:
+	# Air poses are weighted directly by air_hop / air_leap (not normalised by
+	# the tiny air_blend value), so the arms ease back to the ground pose
+	# instead of staying up until air_blend snaps to zero.
+	var hop_w := clampf(air_hop, 0.0, 1.0)
+	if hop_w > 0.001:
 		# Vertical jump: both hands fly up and wave "hooray!".
-		var hop_w := air_hop / air
-		if hop_w > 0.001:
-			var wave_l := 3.35 + sin(_time * 9.0) * 0.10
-			var wave_r := 3.35 + sin(_time * 9.0 + 2.2) * 0.10
-			left_x = _mix(left_x, -2.55, hop_w)
-			right_x = _mix(right_x, 2.55, hop_w)
-			left_y = _mix(left_y, wave_l, hop_w)
-			right_y = _mix(right_y, wave_r, hop_w)
-			left_z = _mix(left_z, 0.12, hop_w)
-			right_z = _mix(right_z, 0.12, hop_w)
+		var wave_l := 3.35 + sin(_time * 9.0) * 0.10
+		var wave_r := 3.35 + sin(_time * 9.0 + 2.2) * 0.10
+		left_x = _mix(left_x, -2.55, hop_w)
+		right_x = _mix(right_x, 2.55, hop_w)
+		left_y = _mix(left_y, wave_l, hop_w)
+		right_y = _mix(right_y, wave_r, hop_w)
+		left_z = _mix(left_z, 0.12, hop_w)
+		right_z = _mix(right_z, 0.12, hop_w)
+	var leap_w := clampf(air_leap, 0.0, 1.0)
+	if leap_w > 0.001:
 		# Leap after a running jump: back on take-off, spread at apex, forward on fall.
-		var leap_w := air_leap / air
-		if leap_w > 0.001:
-			var f := clampf((1.0 - rise) * 0.5, 0.0, 1.0)
-			var flutter := sin(_time * 10.0) * 0.12
-			var flutter2 := sin(_time * 10.0 + 1.7) * 0.12
-			var leap_lx := _key3(-2.35, -3.0, -1.55, f)
-			var leap_rx := _key3(2.35, 3.0, 1.55, f)
-			var leap_ly := _key3(1.6, 2.3, 2.55, f) + flutter * 0.5
-			var leap_ry := _key3(1.6, 2.3, 2.55, f) + flutter2 * 0.5
-			var leap_lz := _key3(-1.65, -0.15, 2.15, f) + flutter
-			var leap_rz := _key3(-1.65, -0.15, 2.15, f) + flutter2
-			left_x = _mix(left_x, leap_lx, leap_w)
-			right_x = _mix(right_x, leap_rx, leap_w)
-			left_y = _mix(left_y, leap_ly, leap_w)
-			right_y = _mix(right_y, leap_ry, leap_w)
-			left_z = _mix(left_z, leap_lz, leap_w)
-			right_z = _mix(right_z, leap_rz, leap_w)
+		var f := clampf((1.0 - rise) * 0.5, 0.0, 1.0)
+		var flutter := sin(_time * 10.0) * 0.12
+		var flutter2 := sin(_time * 10.0 + 1.7) * 0.12
+		var leap_lx := _key3(-2.35, -3.0, -1.55, f)
+		var leap_rx := _key3(2.35, 3.0, 1.55, f)
+		var leap_ly := _key3(1.6, 2.3, 2.55, f) + flutter * 0.5
+		var leap_ry := _key3(1.6, 2.3, 2.55, f) + flutter2 * 0.5
+		var leap_lz := _key3(-1.65, -0.15, 2.15, f) + flutter
+		var leap_rz := _key3(-1.65, -0.15, 2.15, f) + flutter2
+		left_x = _mix(left_x, leap_lx, leap_w)
+		right_x = _mix(right_x, leap_rx, leap_w)
+		left_y = _mix(left_y, leap_ly, leap_w)
+		right_y = _mix(right_y, leap_ry, leap_w)
+		left_z = _mix(left_z, leap_lz, leap_w)
+		right_z = _mix(right_z, leap_rz, leap_w)
 
-	# Landing (on top of the air pose): hands slap down/out, bounce up, then settle.
-	var land_w := clampf(land_power * exp(-2.8 * land_t), 0.0, 1.0)
+	# Landing gesture: eases in from the air pose, slaps the hands down/out,
+	# springs back up with the body squash and settles smoothly into idle.
+	var land_attack := smoothstep(0.0, 0.14, land_t)
+	var land_w := minf(1.0, clampf(land_power, 0.0, 1.25) * land_attack * exp(-3.0 * land_t))
 	if land_w > 0.001:
 		var land_norm := land_sq / maxf(0.4, land_power)
 		var land_y := 0.78 + 1.9 * maxf(0.0, -land_norm)

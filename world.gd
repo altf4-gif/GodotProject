@@ -115,6 +115,37 @@ var _tex_cache := {}
 func _ready() -> void:
 	_apply_pbr()
 	_tune_materials(self)
+	_build_model_collisions()
+
+
+## Gives every GLB mesh in Models a static trimesh collider so the player can
+## walk into / onto the furniture and props instead of passing through them.
+func _build_model_collisions() -> void:
+	var models := get_node_or_null("Models")
+	if models == null:
+		return
+	for child in models.get_children():
+		_add_mesh_collision(child)
+
+
+func _add_mesh_collision(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			var shape := mi.mesh.create_trimesh_shape()
+			if shape != null:
+				shape.set("backface_collision", true)
+				var body := StaticBody3D.new()
+				body.name = "CollisionBody"
+				var col := CollisionShape3D.new()
+				col.name = "CollisionShape3D"
+				col.shape = shape
+				body.add_child(col)
+				mi.add_child(body)
+	for child in node.get_children():
+		if child is StaticBody3D and child.name == "CollisionBody":
+			continue
+		_add_mesh_collision(child)
 
 
 func _tex(file_name: String) -> Texture2D:

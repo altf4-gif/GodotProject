@@ -25,6 +25,7 @@ const HEAD_YAW_LIMIT := 0.95
 const HEAD_PITCH_MIN := -0.65
 const HEAD_PITCH_MAX := 0.65
 const FP_PITCH_LIMIT := 1.45
+const IN_GAME_SITE := preload("res://in_game_site.gd")
 
 @export var first_person := true
 
@@ -58,7 +59,7 @@ var _hologram: Node = null
 var _crosshair_parts: Array[Control] = []
 var _prompt: Label
 var _help: Label
-var _site_overlay: Control
+var _site_view: Control
 
 
 func _ready() -> void:
@@ -102,7 +103,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			or code == KEY_KP_ENTER or plain_code == KEY_KP_ENTER
 
 		if site_open:
-			if is_escape or is_enter:
+			if is_escape:
 				_close_site()
 				get_viewport().set_input_as_handled()
 			return
@@ -190,7 +191,9 @@ func _update_character(delta: float) -> void:
 	head_pitch += (want_head_pitch - head_pitch) * (1.0 - exp(-14.0 * delta))
 
 	var air_target := 0.0 if is_on_floor() else 1.0
-	air_blend += (air_target - air_blend) * (1.0 - exp(-9.0 * delta))
+	# Slower fade on landing so the jump pose eases into the landing gesture.
+	var air_rate := 9.0 if air_target > 0.5 else 5.5
+	air_blend += (air_target - air_blend) * (1.0 - exp(-air_rate * delta))
 	var vert_n := clampf(velocity.y / JUMP_SPEED, -1.0, 1.0)
 	air_rise += (vert_n - air_rise) * (1.0 - exp(-12.0 * delta))
 	var air_move_target := 0.0
@@ -297,13 +300,14 @@ func _get_hologram() -> Node:
 
 func _try_open_site() -> void:
 	var holo := _get_hologram()
-	if holo == null or not holo.has_method("open_site"):
+	if holo == null or not holo.has_method("can_open"):
 		return
-	if holo.has_method("can_open") and not holo.can_open():
+	if not holo.can_open():
 		return
-	var opened: bool = holo.open_site()
-	if not opened:
+	if _site_view == null:
 		return
+	holo.open_site()
+	_site_view.call("open")
 	site_open = true
 	controls_enabled = false
 	_jump_requested = false
@@ -314,8 +318,12 @@ func _try_open_site() -> void:
 
 
 func _close_site() -> void:
+	if not site_open:
+		return
 	site_open = false
 	controls_enabled = true
+	if _site_view != null:
+		_site_view.call("close")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_update_hud()
 
@@ -372,7 +380,7 @@ func _build_hud() -> void:
 	# Bottom-center hologram prompt.
 	_prompt = Label.new()
 	_prompt.name = "HoloPrompt"
-	_prompt.text = "E — открыть сайт в браузере"
+	_prompt.text = "E — открыть сайт"
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prompt.add_theme_font_size_override("font_size", 19)
@@ -390,38 +398,13 @@ func _build_hud() -> void:
 	_prompt.visible = false
 	root.add_child(_prompt)
 
-	# Fullscreen-site overlay note shown while the browser site is open.
-	var panel := PanelContainer.new()
-	panel.name = "SiteOverlayPanel"
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.03, 0.08, 0.13, 0.88)
-	style.border_color = Color(0.35, 0.75, 1.0, 0.65)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(14)
-	style.content_margin_left = 26.0
-	style.content_margin_right = 26.0
-	style.content_margin_top = 16.0
-	style.content_margin_bottom = 16.0
-	panel.add_theme_stylebox_override("panel", style)
-	panel.anchor_left = 0.5
-	panel.anchor_right = 0.5
-	panel.anchor_top = 0.5
-	panel.anchor_bottom = 0.5
-	panel.offset_left = -300.0
-	panel.offset_right = 300.0
-	panel.offset_top = -48.0
-	panel.offset_bottom = 48.0
-	var overlay_label := Label.new()
-	overlay_label.text = "Сайт открыт в браузере\nEsc / Enter — вернуться в игру"
-	overlay_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	overlay_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	overlay_label.add_theme_font_size_override("font_size", 18)
-	overlay_label.add_theme_color_override("font_color", Color(0.9, 0.97, 1.0, 1.0))
-	panel.add_child(overlay_label)
-	panel.visible = false
-	root.add_child(panel)
-	_site_overlay = panel
+	# Fullscreen in-game site (opens with E near the hologram, Esc closes it).
+	_site_view = IN_GAME_SITE.new()
+	_site_view.name = "InGameSite"
+	layer.add_child(_site_view)
+	_site_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_site_view.connect("close_requested", Callable(self, "_close_site"))
+	_site_view.visible = false
 
 
 func _anchor_center(rect: Control, width: float, height: float) -> void:
@@ -447,7 +430,5 @@ func _update_hud() -> void:
 			show_prompt = holo.can_show_prompt()
 	if _prompt != null:
 		_prompt.visible = show_prompt
-	if _site_overlay != null:
-		_site_overlay.visible = site_open
 	if _help != null:
 		_help.visible = not site_open
