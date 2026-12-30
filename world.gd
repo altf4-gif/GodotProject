@@ -112,35 +112,12 @@ const MODEL_PBR := {
 	},
 }
 
-# Buildings get collision from the real mesh triangles: walls stay solid while
-# doorways and openings in the geometry remain passable.
-#   "only": restrict collision to ground-level parts (rest of Kokon is far up
-#           and too heavy to collide as exact triangles).
-#   "skip_prefixes": meshes left without collision (door leaves) so the player
-#           can walk through the doorway.
+# Buildings get collision from every mesh's real triangles (walls, doors, roofs,
+# stairs and interiors are all solid).
 const BUILDING_TRIMESH := {
-	"NautilusShellHouse_exterior": {
-		"skip_prefixes": [
-			"Entrance_Door", "Entrance_Gasket", "Entrance_Handle",
-			"EscapeDoor_",
-		],
-	},
-	"Kokon": {
-		"only": [
-			"Basket_A", "Basket_B", "Basket_C",
-			"Legs_A", "Legs_B", "Legs_Footings", "LOD_LegsFixings",
-			"Elevator_A", "Elevator_B", "Elevator_C",
-			"LiftDoors_A", "LiftDoors_B", "LiftDoors_C",
-			"Stairs_A", "Stairs_B", "Stairs_C",
-			"Supports_C", "Eng_Grounding",
-		],
-	},
-	"Kokon_5": {
-		"skip_prefixes": [
-			"SITE_", "FND_PILES",
-			"DOOR_LEAVES", "DOOR_E1_VESTIBULE",
-		],
-	},
+	"NautilusShellHouse_exterior": {},
+	"Kokon": {},
+	"Kokon_5": {},
 }
 
 # Models whose GLB has no UVs because Blender used box-projected textures:

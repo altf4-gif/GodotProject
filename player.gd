@@ -8,7 +8,8 @@ const WALK_SPEED := 4.2
 const RUN_SPEED := 10.8
 const JUMP_SPEED := 9.4
 const GRAVITY := 20.0
-const STEP_HEIGHT := 0.33
+const STEP_HEIGHT := 0.36
+const STEP_PROBE := 0.32
 const MOUSE_SENSITIVITY := 0.0022
 const EYE_HEIGHT := 1.7
 const FP_FOV := 75.0
@@ -177,33 +178,42 @@ func _physics_process(delta: float) -> void:
 	_update_hud()
 
 
-## Climbs low obstacles (curbs, stair treads) up to STEP_HEIGHT so the player can
-## walk into buildings and up their stairs without jumping.
+## Climbs obstacles up to STEP_HEIGHT (curbs, stair treads) without jumping.
+## When horizontal motion is blocked, the capsule is lifted by STEP_HEIGHT,
+## pushed forward past the step nosing (at least STEP_PROBE so its centre ends
+## up over the tread) and dropped onto the surface above.
 func _try_step_up(delta: float) -> void:
-	var motion := Vector3(velocity.x, 0.0, velocity.z) * delta
-	if motion.length() < 0.0001 or not test_move(global_transform, motion):
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
+	var speed := horizontal.length()
+	if speed < 0.01:
+		return
+	var dir := horizontal / speed
+	var motion := dir * speed * delta
+	if not test_move(global_transform, motion):
 		return
 	var step_up := Vector3.UP * STEP_HEIGHT
 	if test_move(global_transform, step_up):
 		return
 	var raised := global_transform.translated(step_up)
-	var forward_col := KinematicCollision3D.new()
-	var forward_xf := raised.translated(motion)
-	if test_move(raised, motion, forward_col):
-		var travel := forward_col.get_travel()
-		if travel.length() < 0.0001:
+	var probe := maxf(speed * delta, STEP_PROBE)
+	var fwd_col := KinematicCollision3D.new()
+	var fwd_xf := raised.translated(dir * probe)
+	if test_move(raised, dir * probe, fwd_col):
+		var travel := fwd_col.get_travel()
+		if travel.length() < 0.05:
 			return
-		forward_xf = raised.translated(travel)
+		fwd_xf = raised.translated(travel)
 	var drop_col := KinematicCollision3D.new()
-	if not test_move(forward_xf, Vector3.DOWN * STEP_HEIGHT, drop_col):
+	if not test_move(fwd_xf, Vector3.DOWN * (STEP_HEIGHT + 0.02), drop_col):
 		return
 	if drop_col.get_normal().angle_to(Vector3.UP) > floor_max_angle:
 		return
-	var target := forward_xf.translated(drop_col.get_travel())
+	var target := fwd_xf.translated(drop_col.get_travel())
 	var rise := target.origin.y - global_position.y
-	if rise < 0.01 or rise > STEP_HEIGHT:
+	if rise < 0.02 or rise > STEP_HEIGHT + 0.01:
 		return
 	global_transform = target
+	velocity.y = 0.0
 
 
 func _update_character(delta: float) -> void:
