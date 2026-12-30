@@ -38,6 +38,7 @@
 [ext_resource type="PackedScene" path="res://NautilusShellHouse_exterior.glb" id="32_nauti"]
 [ext_resource type="PackedScene" path="res://solar_panel.glb" id="33_solar"]
 [ext_resource type="PackedScene" path="res://wind_turbine.glb" id="34_turbi"]
+[ext_resource type="PackedScene" path="res://Kokon_5.glb" id="35_kokon5"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_k83mh"]
 sky_top_color = Color(0.22, 0.38, 0.62, 1)
@@ -230,3 +231,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 0, 4.5)
 
 [node name="wind_turbine" type="Node3D" parent="Models" instance=ExtResource("34_turbi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0, 5)
+
+[node name="Kokon_5" type="Node3D" parent="Models" instance=ExtResource("35_kokon5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 0, 55)

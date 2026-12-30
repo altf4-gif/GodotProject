@@ -135,6 +135,12 @@ const BUILDING_TRIMESH := {
 			"Supports_C", "Eng_Grounding",
 		],
 	},
+	"Kokon_5": {
+		"skip_prefixes": [
+			"SITE_", "FND_PILES",
+			"DOOR_LEAVES", "DOOR_E1_VESTIBULE",
+		],
+	},
 }
 
 # Models whose GLB has no UVs because Blender used box-projected textures:
