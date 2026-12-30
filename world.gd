@@ -112,13 +112,45 @@ const MODEL_PBR := {
 	},
 }
 
+# Building models the player is allowed to walk into: no box colliders for these.
+const NO_COLLISION_MODELS := ["Kokon"]
+
+# Enclosure meshes (shell, glass, doors, handrails) skipped for buildings so the
+# player can enter through the openings. Floors and stair treads keep colliders.
+const NO_COLLISION_MESHES := {
+	"NautilusShellHouse_exterior": {
+		"exact": [
+			"Shell_Outer", "BigWindow_Glass", "BigWindow_VoronoiFrame",
+			"SmallWindow_Glass", "SmallWindow_VoronoiFrame",
+			"Portholes_Glass", "Portholes_Rims",
+			"Entrance_Door", "Entrance_Gasket", "Entrance_HandleBar",
+			"Entrance_HandleStand_0", "Entrance_HandleStand_1",
+			"EscapeDoor_Door", "EscapeDoor_Gasket", "EscapeDoor_HandleBar",
+			"EscapeDoor_HandleStand_0", "EscapeDoor_HandleStand_1",
+			"Mezzanine_Balustrade", "Stair_Handrail",
+			"Tower_RoofSlot_DarkInsert", "Pipe_DarkSlit",
+		],
+		"prefix": ["Stair_Post_"],
+	},
+}
+
+const WIND_TURBINE_SPIN_SPEED := 0.9
+const WIND_TURBINE_HUB_PATH := "Models/wind_turbine/Turbine_ROOT/Hub"
+
 var _tex_cache := {}
+var _wind_turbine_hub: Node3D
 
 
 func _ready() -> void:
 	_apply_pbr()
 	_tune_materials(self)
 	_build_model_collisions()
+	_wind_turbine_hub = get_node_or_null(WIND_TURBINE_HUB_PATH) as Node3D
+
+
+func _process(delta: float) -> void:
+	if _wind_turbine_hub != null:
+		_wind_turbine_hub.rotate_x(WIND_TURBINE_SPIN_SPEED * delta)
 
 
 ## Gives every GLB mesh in Models a lightweight box collider so the player can
@@ -130,12 +162,28 @@ func _build_model_collisions() -> void:
 	if models == null:
 		return
 	for child in models.get_children():
-		_add_mesh_collision(child)
+		if str(child.name) in NO_COLLISION_MODELS:
+			continue
+		_add_mesh_collision(child, str(child.name))
 
 
-func _add_mesh_collision(node: Node) -> void:
+func _is_collision_skipped(model_name: String, mesh_name: String) -> bool:
+	var rules = NO_COLLISION_MESHES.get(model_name)
+	if rules == null:
+		return false
+	if mesh_name in rules.get("exact", []):
+		return true
+	for prefix in rules.get("prefix", []):
+		if mesh_name.begins_with(str(prefix)):
+			return true
+	return false
+
+
+func _add_mesh_collision(node: Node, model_name: String = "") -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
+		if _is_collision_skipped(model_name, str(mi.name)):
+			return
 		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
 			var aabb := mi.mesh.get_aabb()
 			var sz := aabb.size
@@ -153,7 +201,7 @@ func _add_mesh_collision(node: Node) -> void:
 	for child in node.get_children():
 		if child is StaticBody3D and child.name == "CollisionBody":
 			continue
-		_add_mesh_collision(child)
+		_add_mesh_collision(child, model_name)
 
 
 func _tex(file_name: String) -> Texture2D:
