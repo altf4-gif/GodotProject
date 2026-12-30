@@ -107,6 +107,9 @@ const MODEL_PBR := {
 	"desk-2": {
 		"MAT_Workdesk_Base": {"tex": "paint", "tri": false, "nrm": 0.3},
 	},
+	"Kokon": {
+		"M_Grate": {"tex": "metal_dark", "scale": 0.5, "nrm": 0.5, "rgh": 1.0, "metal": 0.85},
+	},
 }
 
 var _tex_cache := {}

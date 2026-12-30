@@ -31,6 +31,13 @@
 [ext_resource type="PackedScene" path="res://surveillance_camera.glb" id="27_b7btk"]
 [ext_resource type="PackedScene" path="res://wall-cabinet.glb" id="28_kkgr2"]
 [ext_resource type="PackedScene" path="res://wall-shelf.glb" id="29_iett8"]
+[ext_resource type="PackedScene" path="res://Kokon_1.glb" id="31_kokon1"]
+[ext_resource type="PackedScene" path="res://Kokon_2.glb" id="31_kokon2"]
+[ext_resource type="PackedScene" path="res://Kokon_3.glb" id="31_kokon3"]
+[ext_resource type="PackedScene" path="res://Kokon_4.glb" id="31_kokon4"]
+[ext_resource type="PackedScene" path="res://NautilusShellHouse_exterior.glb" id="32_nauti"]
+[ext_resource type="PackedScene" path="res://solar_panel.glb" id="33_solar"]
+[ext_resource type="PackedScene" path="res://wind_turbine.glb" id="34_turbi"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_k83mh"]
 sky_top_color = Color(0.22, 0.38, 0.62, 1)
@@ -81,14 +88,14 @@ seamless = true
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e77ka"]
 albedo_texture = SubResource("NoiseTexture2D_gggvi")
 roughness = 0.92
-uv1_scale = Vector3(18, 18, 18)
+uv1_scale = Vector3(128.6, 128.6, 128.6)
 
 [sub_resource type="BoxMesh" id="BoxMesh_c0wax"]
 material = SubResource("StandardMaterial3D_e77ka")
-size = Vector3(70, 1, 70)
+size = Vector3(500, 1, 500)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_sedwk"]
-size = Vector3(70, 1, 70)
+size = Vector3(500, 1, 500)
 
 [node name="World" type="Node3D" unique_id=525149568]
 script = ExtResource("1_qktwf")
@@ -102,7 +109,7 @@ light_color = Color(1, 0.96, 0.88, 1)
 light_energy = 0.85
 light_angular_distance = 1.5
 shadow_enabled = true
-directional_shadow_max_distance = 90.0
+directional_shadow_max_distance = 280.0
 
 [node name="Ground" type="StaticBody3D" parent="." unique_id=1486910182]
 
@@ -203,3 +210,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.692491, -0.895723, 12.15799
 
 [node name="wall-shelf" type="Node3D" parent="Models" unique_id=2084673480 instance=ExtResource("29_iett8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.767863, -1.08517, 12.15799)
+
+[node name="Kokon" type="Node3D" parent="Models"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.95, 0, -168)
+
+[node name="Kokon_1" parent="Models/Kokon" instance=ExtResource("31_kokon1")]
+
+[node name="Kokon_2" parent="Models/Kokon" instance=ExtResource("31_kokon2")]
+
+[node name="Kokon_3" parent="Models/Kokon" instance=ExtResource("31_kokon3")]
+
+[node name="Kokon_4" parent="Models/Kokon" instance=ExtResource("31_kokon4")]
+
+[node name="NautilusShellHouse_exterior" type="Node3D" parent="Models" instance=ExtResource("32_nauti")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, -10)
+
+[node name="solar_panel" type="Node3D" parent="Models" instance=ExtResource("33_solar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 0, 4.5)
+
+[node name="wind_turbine" type="Node3D" parent="Models" instance=ExtResource("34_turbi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0, 5)
