@@ -112,27 +112,34 @@ const MODEL_PBR := {
 	},
 }
 
-# Building models the player is allowed to walk into: no box colliders for these.
-const NO_COLLISION_MODELS := ["Kokon"]
-
-# Enclosure meshes (shell, glass, doors, handrails) skipped for buildings so the
-# player can enter through the openings. Floors and stair treads keep colliders.
-const NO_COLLISION_MESHES := {
+# Buildings get collision from the real mesh triangles: walls stay solid while
+# doorways and openings in the geometry remain passable.
+#   "only": restrict collision to ground-level parts (rest of Kokon is far up
+#           and too heavy to collide as exact triangles).
+#   "skip_prefixes": meshes left without collision (door leaves) so the player
+#           can walk through the doorway.
+const BUILDING_TRIMESH := {
 	"NautilusShellHouse_exterior": {
-		"exact": [
-			"Shell_Outer", "BigWindow_Glass", "BigWindow_VoronoiFrame",
-			"SmallWindow_Glass", "SmallWindow_VoronoiFrame",
-			"Portholes_Glass", "Portholes_Rims",
-			"Entrance_Door", "Entrance_Gasket", "Entrance_HandleBar",
-			"Entrance_HandleStand_0", "Entrance_HandleStand_1",
-			"EscapeDoor_Door", "EscapeDoor_Gasket", "EscapeDoor_HandleBar",
-			"EscapeDoor_HandleStand_0", "EscapeDoor_HandleStand_1",
-			"Mezzanine_Balustrade", "Stair_Handrail",
-			"Tower_RoofSlot_DarkInsert", "Pipe_DarkSlit",
+		"skip_prefixes": [
+			"Entrance_Door", "Entrance_Gasket", "Entrance_Handle",
+			"EscapeDoor_",
 		],
-		"prefix": ["Stair_Post_"],
+	},
+	"Kokon": {
+		"only": [
+			"Basket_A", "Basket_B", "Basket_C",
+			"Legs_A", "Legs_B", "Legs_Footings", "LOD_LegsFixings",
+			"Elevator_A", "Elevator_B", "Elevator_C",
+			"LiftDoors_A", "LiftDoors_B", "LiftDoors_C",
+			"Stairs_A", "Stairs_B", "Stairs_C",
+			"Supports_C", "Eng_Grounding",
+		],
 	},
 }
+
+# Models whose GLB has no UVs because Blender used box-projected textures:
+# map their textures triplanar in local space using the imported uv1_scale.
+const TRIPLANAR_MODELS := ["NautilusShellHouse_exterior"]
 
 const WIND_TURBINE_SPIN_SPEED := 0.9
 const WIND_TURBINE_HUB_PATH := "Models/wind_turbine/Turbine_ROOT/Hub"
@@ -143,6 +150,7 @@ var _wind_turbine_hub: Node3D
 
 func _ready() -> void:
 	_apply_pbr()
+	_apply_triplanar_models()
 	_tune_materials(self)
 	_build_model_collisions()
 	_wind_turbine_hub = get_node_or_null(WIND_TURBINE_HUB_PATH) as Node3D
@@ -162,28 +170,45 @@ func _build_model_collisions() -> void:
 	if models == null:
 		return
 	for child in models.get_children():
-		if str(child.name) in NO_COLLISION_MODELS:
-			continue
-		_add_mesh_collision(child, str(child.name))
+		var cfg = BUILDING_TRIMESH.get(str(child.name))
+		if cfg != null:
+			_add_building_collision(child, cfg)
+		else:
+			_add_mesh_collision(child)
 
 
-func _is_collision_skipped(model_name: String, mesh_name: String) -> bool:
-	var rules = NO_COLLISION_MESHES.get(model_name)
-	if rules == null:
-		return false
-	if mesh_name in rules.get("exact", []):
-		return true
-	for prefix in rules.get("prefix", []):
-		if mesh_name.begins_with(str(prefix)):
-			return true
-	return false
-
-
-func _add_mesh_collision(node: Node, model_name: String = "") -> void:
+func _add_building_collision(node: Node, cfg: Dictionary) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
-		if _is_collision_skipped(model_name, str(mi.name)):
-			return
+		var mesh_name := str(mi.name)
+		var allowed := true
+		if cfg.has("only"):
+			allowed = mesh_name in cfg["only"]
+		if allowed:
+			for prefix in cfg.get("skip_prefixes", []):
+				if mesh_name.begins_with(str(prefix)):
+					allowed = false
+					break
+		if allowed and mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			var shape := mi.mesh.create_trimesh_shape()
+			if shape != null:
+				shape.backface_collision = true
+				var body := StaticBody3D.new()
+				body.name = "CollisionBody"
+				var col := CollisionShape3D.new()
+				col.name = "CollisionShape3D"
+				col.shape = shape
+				body.add_child(col)
+				mi.add_child(body)
+	for child in node.get_children():
+		if child is StaticBody3D and child.name == "CollisionBody":
+			continue
+		_add_building_collision(child, cfg)
+
+
+func _add_mesh_collision(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
 		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
 			var aabb := mi.mesh.get_aabb()
 			var sz := aabb.size
@@ -201,13 +226,38 @@ func _add_mesh_collision(node: Node, model_name: String = "") -> void:
 	for child in node.get_children():
 		if child is StaticBody3D and child.name == "CollisionBody":
 			continue
-		_add_mesh_collision(child, model_name)
+		_add_mesh_collision(child)
 
 
 func _tex(file_name: String) -> Texture2D:
 	if not _tex_cache.has(file_name):
 		_tex_cache[file_name] = load(PBR_DIR + file_name)
 	return _tex_cache[file_name]
+
+
+func _apply_triplanar_models() -> void:
+	var models := get_node_or_null("Models")
+	if models == null:
+		return
+	for model_name in TRIPLANAR_MODELS:
+		var model := models.get_node_or_null(str(model_name))
+		if model != null:
+			_apply_triplanar(model)
+
+
+func _apply_triplanar(node: Node) -> void:
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh:
+		var mi := node as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var mat := mi.get_active_material(i)
+			if mat is BaseMaterial3D:
+				var bm := mat as BaseMaterial3D
+				if bm.albedo_texture != null or bm.roughness_texture != null \
+						or bm.metallic_texture != null or bm.normal_texture != null:
+					bm.uv1_triplanar = true
+					bm.uv1_world_triplanar = false
+	for child in node.get_children():
+		_apply_triplanar(child)
 
 
 func _apply_pbr() -> void:
